@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce, back-in-stock-notifier-for-woocommerce
-Stable tag: 0.11.1
+Stable tag: 0.11.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -124,6 +124,12 @@ Depuis l'écran Extensions, le lien « Check for updates » sous la ligne du plu
 La vérification automatique a lieu au plus toutes les 12 heures.
 
 == Changelog ==
+
+= 0.11.2 =
+* Quand le consentement est exigé, une inscription sans case cochée ne crée plus de contact chez
+  Brevo. Une fiche déjà existante reste mise à jour.
+* Le rattrapage respecte la même règle : il n'importe plus les adresses sans consentement dans la
+  liste configurée.
 
 = 0.11.1 =
 * L'e-mail de relance apparaît dans WooCommerce → Réglages → E-mails dès l'installation, même

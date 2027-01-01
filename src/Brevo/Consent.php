@@ -101,6 +101,20 @@ final class Consent {
 	}
 
 	/**
+	 * Peut-on créer une fiche Brevo pour cette adresse ?
+	 *
+	 * Oui si le consentement n'est pas exigé, ou s'il a été donné. Demander à
+	 * être prévenu d'un réassort n'est pas accepter de recevoir des campagnes.
+	 *
+	 * @param string $email Adresse normalisée.
+	 *
+	 * @return bool
+	 */
+	public static function allows_creation( string $email ): bool {
+		return ! Settings::get_bool( 'brevo_require_consent', false ) || self::has_consent( $email );
+	}
+
+	/**
 	 * Une adresse a-t-elle consenti au marketing ?
 	 *
 	 * Le consentement est porté par l'inscription, mais s'apprécie par adresse :

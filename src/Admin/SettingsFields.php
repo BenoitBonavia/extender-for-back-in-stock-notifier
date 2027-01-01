@@ -974,7 +974,7 @@ final class SettingsFields extends \WC_Settings_Page {
 			array(
 				'title'    => __( 'Exiger un consentement', 'extender-for-back-in-stock-notifier' ),
 				'desc'     => __( 'Ajouter une case de consentement marketing au formulaire de réassort.', 'extender-for-back-in-stock-notifier' ),
-				'desc_tip' => __( 'Sans consentement, le contact est créé chez Brevo mais n’est ajouté à aucune liste. Demander à être prévenu d’un réassort n’est pas accepter de recevoir des campagnes.', 'extender-for-back-in-stock-notifier' ),
+				'desc_tip' => __( 'Sans consentement, aucun contact n’est créé chez Brevo ; une fiche déjà existante reste mise à jour. Demander à être prévenu d’un réassort n’est pas accepter de recevoir des campagnes.', 'extender-for-back-in-stock-notifier' ),
 				'id'       => Settings::PREFIX . 'brevo_require_consent',
 				'type'     => 'checkbox',
 				'default'  => 'no',

@@ -241,6 +241,8 @@ final class Backfill implements BatchJob {
 		$rows     = $this->read_subscribers( 0, max( $limit * 4, self::BATCH_SIZE ) );
 		$contacts = $this->to_contacts( $rows );
 
+		$contacts = array_filter( $contacts, array( Consent::class, 'allows_creation' ), ARRAY_FILTER_USE_KEY );
+
 		return array_slice( array_values( $contacts ), 0, $limit );
 	}
 
@@ -277,6 +279,20 @@ final class Backfill implements BatchJob {
 		}
 
 		$sent = 0;
+
+		/*
+		 * L'import de Brevo crée toute adresse inconnue : les adresses sans
+		 * consentement n'y passent donc pas. Elles sont confiées à la
+		 * synchronisation à l'unité, qui met à jour une fiche existante sans
+		 * jamais en créer.
+		 */
+		foreach ( array_keys( $contacts ) as $email ) {
+			if ( ! Consent::allows_creation( (string) $email ) ) {
+				Scheduler::enqueue( SyncService::HOOK_SYNC, (string) $email, true );
+				unset( $contacts[ $email ] );
+				++$sent;
+			}
+		}
 
 		foreach ( $this->chunk_by_weight( $contacts ) as $chunk ) {
 			$sent += $this->send_chunk( $chunk );

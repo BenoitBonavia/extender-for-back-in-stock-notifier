@@ -85,6 +85,18 @@ final class Client {
 	}
 
 	/**
+	 * Exécute une requête PUT.
+	 *
+	 * @param string               $endpoint Chemin, relatif à la racine de l'API.
+	 * @param array<string, mixed> $payload  Corps de la requête.
+	 *
+	 * @return Response
+	 */
+	public function put( string $endpoint, array $payload ): Response {
+		return $this->request( 'PUT', Brevo::API_BASE . $endpoint, $payload, self::TIMEOUT );
+	}
+
+	/**
 	 * Exécute une requête.
 	 *
 	 * @param string                    $method  Verbe HTTP.

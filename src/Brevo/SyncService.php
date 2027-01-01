@@ -11,7 +11,6 @@ use EBISN\Integration\Brevo;
 use EBISN\Support\JobState;
 use EBISN\Support\Logger;
 use EBISN\Support\Scheduler;
-use EBISN\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -143,37 +142,26 @@ final class SyncService {
 			return;
 		}
 
-		$target_list = $this->list_for( $email, $list_id );
-		$response    = ( new Contacts( new Client() ) )->upsert( $email, $attributes, $target_list );
+		$contacts = new Contacts( new Client() );
 
-		if ( $response->is_success() ) {
+		if ( Consent::allows_creation( $email ) ) {
+			$target_list = $list_id;
+			$response    = $contacts->upsert( $email, $attributes, $target_list );
+			$done        = $response->is_success();
+		} else {
+			$target_list = 0;
+			$response    = $contacts->update( $email, $attributes );
+			// 404 : la fiche n'existe pas, et c'est voulu. Rien à réessayer.
+			$done = $response->is_success() || 404 === $response->status();
+		}
+
+		if ( $done ) {
 			$this->state->mark_synced( $email, $payload_hash, $target_list );
 
 			return;
 		}
 
 		$this->handle_failure( $email, $response );
-	}
-
-	/**
-	 * Liste de destination pour une adresse.
-	 *
-	 * Sans consentement marketing explicite, le contact est créé — donc
-	 * segmentable et utilisable en transactionnel — mais n'est ajouté à aucune
-	 * liste. Demander à être prévenu d'un réassort n'est pas accepter de
-	 * recevoir des campagnes, et Brevo sanctionne la confusion des deux.
-	 *
-	 * @param string $email   Adresse normalisée.
-	 * @param int    $list_id Liste configurée.
-	 *
-	 * @return int
-	 */
-	private function list_for( string $email, int $list_id ): int {
-		if ( ! Settings::get_bool( 'brevo_require_consent', false ) ) {
-			return $list_id;
-		}
-
-		return Consent::has_consent( $email ) ? $list_id : 0;
 	}
 
 	/**

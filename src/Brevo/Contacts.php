@@ -76,6 +76,29 @@ final class Contacts {
 	}
 
 	/**
+	 * Met à jour un contact EXISTANT, sans jamais le créer.
+	 *
+	 * Sert aux adresses sans consentement marketing : une fiche déjà présente
+	 * (une cliente, par exemple) reste à jour, mais aucune n'est ajoutée au
+	 * compte, où elle compterait dans le plafond de contacts sans pouvoir être
+	 * destinataire de quoi que ce soit. Brevo répond 404 si l'adresse est
+	 * inconnue.
+	 *
+	 * @param string               $email      Adresse.
+	 * @param array<string, mixed> $attributes Attributs de contact.
+	 *
+	 * @return Response
+	 */
+	public function update( string $email, array $attributes ): Response {
+		/** Ce filtre est documenté dans `upsert()`. */
+		$payload = (array) apply_filters( 'ebisn_brevo_contact_payload', array( 'attributes' => $attributes ), $email );
+
+		unset( $payload['email'], $payload['updateEnabled'], $payload['listIds'] );
+
+		return $this->client->put( '/contacts/' . rawurlencode( $email ) . '?identifierType=email_id', $payload );
+	}
+
+	/**
 	 * Importe un lot de contacts.
 	 *
 	 * L'import est ASYNCHRONE : un 202 ne signifie pas que les contacts sont
