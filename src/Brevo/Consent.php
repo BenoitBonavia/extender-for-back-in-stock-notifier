@@ -43,6 +43,14 @@ final class Consent {
 	public function register(): void {
 		add_action( Host::HOOK_AFTER_EMAIL_FIELD, array( $this, 'render_field' ) );
 		add_action( Host::HOOK_AFTER_INSERT_SUBSCRIBER, array( $this, 'store_consent' ), 5, 1 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_script' ) );
+	}
+
+	/**
+	 * Charge le script qui joint la case cochée à la demande d'inscription.
+	 */
+	public function enqueue_script(): void {
+		wp_enqueue_script( 'ebisn-consent', EBISN_URL . 'assets/js/consent.js', array( 'jquery' ), EBISN_VERSION, true );
 	}
 
 	/**
